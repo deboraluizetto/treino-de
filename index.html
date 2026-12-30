@@ -51,6 +51,10 @@ details{margin-top:10px;font-size:14px}summary{cursor:pointer;color:var(--c);fon
 <p><b>Aquecimento:</b> antes do primeiro exercício, faça 2 séries leves dele.</p>
 <p><b>A cada 8 semanas:</b> 1 semana com metade das séries.</p>
 </div>
+<style>.bk{margin-top:20px;border-top:1px solid var(--ln);padding-top:14px;font-size:14px;color:var(--mu)}.bk h2{font-size:22px;color:var(--tx)}.bk p{margin:4px 0 10px}.bk div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bk button{font:inherit;padding:12px 6px;border-radius:14px;border:1px solid var(--c);background:none;color:var(--tx);cursor:pointer}</style>
+<section class="bk"><h2>Backup</h2><p>Salva suas cargas e marcações num arquivo, para recuperar se trocar de celular.</p>
+<div><button id="bkSalvar">Salvar backup</button><button id="bkAbrir">Restaurar</button></div>
+<input id="bkArq" type="file" accept=".json,application/json" hidden><p id="bkMsg" role="status"></p></section>
 </main>
 <script>
 const D=[
@@ -100,6 +104,17 @@ $('nav').onclick=e=>{const b=e.target.closest('button');if(b){s.dia=+b.dataset.i
 $('lista').onclick=e=>{const b=e.target.closest('.chk');if(!b)return;const id=b.dataset.c,on=!s.feito[id];s.feito[id]=on;save();b.textContent=on?'✓':'';b.setAttribute('aria-pressed',on);b.closest('.ex').classList.toggle('ok',on);progresso()};
 $('lista').oninput=e=>{if(e.target.dataset.k){s.carga[e.target.dataset.k]=e.target.value;save()}};
 $('limpar').onclick=()=>{D[s.dia].x.forEach(e=>delete s.feito[e[0]]);save();draw()};
+const msg=t=>$('bkMsg').textContent=t;
+$('bkSalvar').onclick=()=>{const h=new Date(),dia=[h.getFullYear(),h.getMonth()+1,h.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
+const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify({app:K,versao:1,data:dia,carga:s.carga,feito:s.feito})],{type:'application/json'}));
+a.href=u;a.download='treino-de-backup-'+dia+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);msg('Backup criado. Procure na pasta Downloads do celular.')};
+$('bkAbrir').onclick=()=>$('bkArq').click();
+$('bkArq').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let b;
+try{b=JSON.parse(await f.text())}catch(x){}
+if(!b||b.app!==K||!b.carga||!b.feito){msg('Esse arquivo não é um backup do treino. Nada foi alterado.');return}
+if(!confirm('Trocar as cargas e marcações atuais pelas do backup de '+String(b.data).split('-').reverse().join('/')+'?'))return;
+const carga={},feito={};D.forEach(d=>d.x.forEach(([id])=>{if(b.carga[id])carga[id]=String(b.carga[id]);if(b.feito[id]===true)feito[id]=true}));
+s.carga=carga;s.feito=feito;save();draw();msg('Backup restaurado.')};
 draw();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
