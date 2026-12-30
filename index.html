@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Treino da Dé</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f7f5ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161a16" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f5ef;--card:#fffefb;--tx:#2f372f;--mu:#6f776c;--ln:#e4e2d6;--c:#5f7a62;--soft:#e2eadc;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#161a16;--card:#1e231e;--tx:#ecefe6;--mu:#a4ad9f;--ln:#313830}body{--c:#a9c4a6!important;--soft:#273127!important;--on:#161a16!important}}
+body{margin:0;background:var(--bg);color:var(--tx);font:300 16px/1.5 Jost,system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:20px 16px 48px}
+h1,h2{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;margin:0}
+body[data-d="0"]{--c:#5f7a62;--soft:#e2eadc}body[data-d="1"]{--c:#6d7350;--soft:#ebebd8}body[data-d="2"]{--c:#4f7874;--soft:#dcebe6}body[data-d="3"]{--c:#667866;--soft:#e6ebe0}body[data-d="4"]{--c:#6b6f5e;--soft:#ece9dd}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body data-d="0">
+<main>
+<style>h1{font-size:38px;text-align:center}.sub{color:var(--mu);margin:2px 0 18px;text-align:center;font-size:14px;letter-spacing:.04em}
+nav{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
+nav button{font:inherit;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:18px;padding:8px 4px;cursor:pointer}
+nav b{display:block;font:600 20px/1.1 'Cormorant Garamond',Georgia,serif}nav button{grid-column:span 2}nav button:nth-child(n+4){grid-column:span 3}nav small{font-size:11px;white-space:nowrap;opacity:.8}
+nav button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:var(--on)}</style>
+<h1>Meu treino</h1>
+<p class="sub">3 treinos de perna · 2 de braço</p>
+<nav id="nav"></nav>
+<style>.hero{background:var(--soft);text-align:center;border-radius:6px;padding:20px 18px;margin:8px 0 14px}.hero h2{font-size:28px}.hero p{margin:4px 0 12px;opacity:.9}
+.bar{height:3px;background:var(--card);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--c);transition:width .3s}.hero span{font-size:13px}</style>
+<section class="hero"><h2 id="tit"></h2><p id="foco"></p><div class="bar"><i id="fill"></i></div><span id="cont"></span></section>
+<style>.ex{background:var(--card);border:1px solid var(--ln);border-radius:6px;padding:16px;margin-bottom:12px}
+.ex.ok{border-color:var(--c)}.ex.ok h3{opacity:.5}
+.top{display:flex;gap:10px;align-items:start;justify-content:space-between}h3{margin:0;font:600 21px/1.2 'Cormorant Garamond',Georgia,serif}.tag{font-size:11px;color:var(--c);text-transform:uppercase;letter-spacing:.1em}
+.chk{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--c);background:none;color:var(--on);font-size:20px;cursor:pointer}.ok .chk{background:var(--c)}
+.st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.st div{border-top:1px solid var(--ln);border-bottom:1px solid var(--ln);padding:8px 2px;text-align:center}.st b{display:block;font-weight:500}.st small{color:var(--mu);font-size:11px}
+label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mu)}input{width:90px;font:inherit;padding:6px 10px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--tx)}
+.obj{margin:10px 0 0;font-size:14px}.obj b{display:inline-block;background:var(--soft);color:var(--tx);border-radius:99px;padding:1px 10px;margin-right:4px;font-weight:500}
+details{margin-top:10px;font-size:14px}summary{cursor:pointer;color:var(--c);font-weight:400}details p{margin:6px 0 0}
+#limpar{width:100%;font:inherit;padding:12px;border-radius:14px;border:1px solid var(--ln);background:none;color:var(--mu);cursor:pointer}</style>
+<div id="lista"></div>
+<button id="limpar">Começar de novo este dia</button>
+<style>.tips{margin-top:20px;border-top:1px solid var(--ln);padding-top:14px;color:var(--mu);font-size:14px}.tips b{color:var(--tx)}</style>
+<div class="tips">
+<p><b>Carga pesada ou moderada:</b> sempre pare com 1 a 2 repetições sobrando. Fechou o máximo de reps em todas as séries? Suba o peso.</p>
+<p><b>Aquecimento:</b> antes do primeiro exercício, faça 2 séries leves dele.</p>
+<p><b>A cada 8 semanas:</b> 1 semana com metade das séries.</p>
+</div>
+</main>
+<script>
+const D=[
+{l:'Perna 1',d:'Força',t:'Glúteo e perna: força',f:'Cargas altas para glúteo e coxa',x:[
+['pelv','Elevação pélvica com barra','Glúteo máximo',4,'6–8','2–3 min','Costas no banco, queixo recolhido. Suba até o quadril alinhar com o tronco e aperte o glúteo.'],
+['agach','Agachamento livre profundo','Glúteo e quadríceps',3,'6–8','2–3 min','Desça o mais fundo que conseguir sem perder a postura. Joelhos na direção dos pés.'],
+['rdl','RDL (stiff romeno)','Posterior e glúteo',3,'8–10','2–3 min','Joelhos levemente dobrados, leve o quadril para trás com a barra rente às pernas e a coluna reta.'],
+['abd1','Abdutor na máquina','Glúteo médio',3,'12–20','60–90 s','Abra as pernas com controle e volte devagar.']]},
+{l:'Perna 2',d:'Unilateral',t:'Glúteo e perna: uma por vez',f:'Equilíbrio, glúteo e posterior',x:[
+['bulg','Búlgaro, tronco inclinado','Glúteo e quadríceps',3,'8–10 cada','60–90 s','Pé de trás no banco. Incline um pouco o tronco e empurre o chão com o pé da frente.'],
+['step','Step-up (subida no banco)','Glúteo',3,'8–10 cada','60–90 s','Pé inteiro no banco, suba sem impulso com a perna de baixo e desça devagar.'],
+['flex','Flexora sentada','Posterior de coxa',4,'8–12','60–90 s','Quadril bem apoiado, dobre os joelhos até o fim e volte controlando.'],
+['polia','Abdução na polia','Glúteo médio e mínimo',3,'12–15 cada','60–90 s','Tornozeleira, perna para o lado, sem inclinar o corpo para compensar.']]},
+{l:'Perna 3',d:'Volume',t:'Glúteo e perna: volume',f:'Mais repetições e controle',x:[
+['leg','Leg press, pés mais altos','Glúteo e coxa',3,'10–12','60–90 s','Desça fundo sem tirar o quadril do encosto.'],
+['pausa','Elevação pélvica com pausa','Glúteo máximo',3,'10–12','60–90 s','Segure 2 segundos no topo em cada repetição.'],
+['b45','Extensão de quadril no banco 45° (romano)','Glúteo e posterior',3,'10–15','60–90 s','Apoio abaixo do osso do quadril, pés um pouco para fora. Anilha junto ao peito. Suba só até alinhar o corpo.'],
+['ext','Cadeira extensora','Quadríceps',3,'10–15','60–90 s','Estenda os joelhos, segure um instante e desça devagar.'],
+['abd2','Abdutor na máquina','Glúteo médio',4,'15–25','60–90 s','Ritmo controlado até perto da falha.']]},
+{l:'Braço 1',d:'Costas',t:'Costas e braços',f:'Sem tempo? Faça os marcados com ★',x:[
+['pux','★ Puxada frontal','Costas',3,'8–12','90 s','Puxe a barra até o alto do peito levando os cotovelos para baixo, sem balançar o tronco.'],
+['rbaixa','Remada baixa','Costas',3,'8–12','90 s','Coluna reta, puxe em direção ao umbigo e aproxime as escápulas.'],
+['rdir','★ Rosca direta','Bíceps',3,'8–12','60–90 s','Cotovelos parados ao lado do corpo, suba sem jogar o quadril e desça devagar.'],
+['mart','Rosca martelo','Bíceps e antebraço',2,'10–12','60 s','Halteres com as palmas voltadas uma para a outra.'],
+['corda','★ Tríceps na corda','Tríceps',3,'10–15','60–90 s','Cotovelos junto ao corpo, estenda até o fim e abra a corda embaixo.'],
+['franc','Tríceps francês na polia','Tríceps',2,'10–15','60 s','De costas para a polia, cotovelos apontados para a frente. Estenda sem arquear a lombar.']]},
+{l:'Braço 2',d:'Variação',t:'Costas e braços: variação',f:'Sem tempo? Faça os marcados com ★',x:[
+['serr','★ Remada unilateral com halter','Costas',3,'8–12 cada','60–90 s','Apoie mão e joelho no banco e leve o cotovelo em direção ao quadril.'],
+['pdown','Pulldown com braços estendidos','Costas',3,'12–15','60 s','Na polia alta, braços quase retos, desça a barra até as coxas.'],
+['rinc','★ Rosca no banco inclinado','Bíceps',3,'10–12','60–90 s','Deitada no banco inclinado, braços soltos para trás. Suba sem mexer os cotovelos.'],
+['scott','Rosca Scott','Bíceps',2,'10–12','60 s','Braços apoiados, desça quase até estender, com controle.'],
+['testa','★ Tríceps testa','Tríceps',3,'8–12','90 s','Deitada, dobre só os cotovelos levando a barra em direção à testa. Comece leve.'],
+['banco','Tríceps unilateral na polia','Tríceps',2,'12–15 cada','60 s','Cotovelo fixo ao lado do corpo, estenda até o fim.']]}];
+const O={"pelv": ["Carga pesada", "Objetivo: força. Coloque o máximo que fizer bem."], "agach": ["Carga pesada", "Objetivo: força. Profundidade antes do peso."], "rdl": ["Carga pesada", "Objetivo: força no posterior e glúteo."], "abd1": ["Carga moderada", "Objetivo: lateral do glúteo."], "bulg": ["Carga moderada", "Objetivo: glúteo, um lado de cada vez."], "step": ["Carga moderada", "Objetivo: glúteo e equilíbrio."], "flex": ["Carga moderada", "Objetivo: posterior de coxa."], "polia": ["Carga leve", "Objetivo: lateral do glúteo, movimento limpo."], "leg": ["Carga moderada", "Objetivo: volume de glúteo e coxa."], "pausa": ["Carga moderada", "Objetivo: contração. Menos peso que na Perna 1."], "b45": ["Carga moderada", "Objetivo: glúteo e posterior."], "ext": ["Carga moderada", "Objetivo: frente da coxa."], "abd2": ["Carga leve", "Objetivo: queimar a lateral do glúteo."], "pux": ["Carga pesada", "Objetivo: largura das costas."], "rbaixa": ["Carga moderada", "Objetivo: meio das costas."], "rdir": ["Carga pesada", "Objetivo: força no bíceps."], "mart": ["Carga moderada", "Objetivo: bíceps e antebraço."], "corda": ["Carga moderada", "Objetivo: tríceps."], "franc": ["Carga leve", "Objetivo: alongar o tríceps."], "serr": ["Carga pesada", "Objetivo: força nas costas."], "pdown": ["Carga leve", "Objetivo: sentir as costas, sem usar o bíceps."], "rinc": ["Carga moderada", "Objetivo: alongar o bíceps."], "scott": ["Carga moderada", "Objetivo: isolar o bíceps."], "testa": ["Carga moderada", "Objetivo: tríceps. Comece leve."], "banco": ["Carga leve", "Objetivo: finalizar o tríceps."]};
+const K='treino-de';
+let s={dia:0,carga:{},feito:{}};
+try{s=Object.assign(s,JSON.parse(localStorage.getItem(K)))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(s))}catch(e){}};
+const $=i=>document.getElementById(i);
+function progresso(){const x=D[s.dia].x,n=x.filter(e=>s.feito[e[0]]).length;$('fill').style.width=n/x.length*100+'%';$('cont').textContent=n===x.length?'Treino concluído!':n+' de '+x.length+' feitos'}
+function draw(){const d=D[s.dia];document.body.dataset.d=s.dia;
+$('nav').innerHTML=D.map((a,i)=>`<button data-i="${i}" aria-pressed="${i===s.dia}"><b>${a.l}</b><small>${a.d}</small></button>`).join('');
+$('tit').textContent=d.t;$('foco').textContent=d.f;
+$('lista').innerHTML=d.x.map(([id,n,m,se,r,p,como])=>`<article class="ex ${s.feito[id]?'ok':''}"><div class="top"><div><span class="tag">${m}</span><h3>${n}</h3></div><button class="chk" data-c="${id}" aria-pressed="${!!s.feito[id]}" aria-label="Marcar ${n} como feito">${s.feito[id]?'✓':''}</button></div><div class="st"><div><b>${se}</b><small>séries</small></div><div><b>${r}</b><small>reps</small></div><div><b>${p}</b><small>descanso</small></div></div><label>Carga (kg)<input inputmode="decimal" data-k="${id}"></label><details><summary>Objetivo no seu treino</summary><p><b>${O[id][0]}.</b> ${O[id][1]}</p></details><details><summary>Como fazer</summary><p>${como}</p></details></article>`).join('');
+document.querySelectorAll('[data-k]').forEach(i=>i.value=s.carga[i.dataset.k]||'');progresso()}
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b){s.dia=+b.dataset.i;save();draw()}};
+$('lista').onclick=e=>{const b=e.target.closest('.chk');if(!b)return;const id=b.dataset.c,on=!s.feito[id];s.feito[id]=on;save();b.textContent=on?'✓':'';b.setAttribute('aria-pressed',on);b.closest('.ex').classList.toggle('ok',on);progresso()};
+$('lista').oninput=e=>{if(e.target.dataset.k){s.carga[e.target.dataset.k]=e.target.value;save()}};
+$('limpar').onclick=()=>{D[s.dia].x.forEach(e=>delete s.feito[e[0]]);save();draw()};
+draw();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+</script>
+</body>
+</html>
