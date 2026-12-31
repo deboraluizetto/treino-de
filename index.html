@@ -119,8 +119,11 @@ const sete=x=>[0,1,2,3,4,5,6].map(i=>soma(seg(x),i));
 const hoje=()=>iso(new Date()),br=x=>x.slice(8)+'/'+x.slice(5,7),num=n=>String(Math.round(n*10)/10).replace('.',',');
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const bot=(x,f,on)=>{const b=el('button','bt',x);b.onclick=f;if(on!=null)b.setAttribute('aria-pressed',on);return b};
-const dataOk=x=>/^20\d\d-\d\d-\d\d$/.test(x)&&!isNaN(new Date(x+'T12:00'))&&soma(x,0)===x&&x<=hoje();
-let dt=hoje(),aba='',sel=null,ano=+hoje().slice(0,4),ultimo=hoje();
+const INI='2026-12-28';
+const dataOk=x=>/^20\d\d-\d\d-\d\d$/.test(x)&&!isNaN(new Date(x+'T12:00'))&&soma(x,0)===x&&x>=INI&&x<=hoje();
+// Calendário igual ao do Rê: começa na segunda 28/12/2026. A semana conta no ano do seu domingo.
+const anoDe=x=>+sete(x)[6].slice(0,4);
+let dt=hoje(),aba='',sel=null,ano=anoDe(hoje()),ultimo=hoje();
 const reg=x=>s.hist[x]||{},feitos=(x,i)=>(reg(x).t||{})[i]||[],tem=id=>feitos(dt,s.dia).includes(id);
 function grava(x,campo,v){const r=s.hist[x]={...reg(x)};if(v)r[campo]=v;else delete r[campo];if(!Object.keys(r).length)delete s.hist[x];save()}
 function gravaT(x,i,ids){const t={...(reg(x).t||{})};if(ids.length)t[i]=ids;else delete t[i];grava(x,'t',Object.keys(t).length?t:null)}
@@ -131,7 +134,7 @@ if(Object.keys(t).length)r.t=t;const c=Math.round(Number(a.c));if(c>0)r.c=Math.m
 function ler(){try{s=Object.assign(s,JSON.parse(localStorage.getItem(K)))}catch(e){}if(!s.hist)s.hist=velho(s.feito,hoje());delete s.feito;if(!D[s.dia])s.dia=0}
 ler();
 function faixa(on,titulo){const w=el('section','fx'),d=sete(dt),c=el('div','sem'),g=el('div','ds');
-if(titulo)w.append(el('p','',titulo));const a=bot('‹',()=>{dt=soma(dt,-7);draw()}),p=bot('›',()=>{dt=soma(dt,7);if(dt>hoje())dt=hoje();draw()});a.setAttribute('aria-label','Semana anterior');p.setAttribute('aria-label','Próxima semana');p.disabled=d[6]>=hoje();
+if(titulo)w.append(el('p','',titulo));const a=bot('‹',()=>{dt=soma(dt,-7);draw()}),p=bot('›',()=>{dt=soma(dt,7);if(dt>hoje())dt=hoje();draw()});a.setAttribute('aria-label','Semana anterior');p.setAttribute('aria-label','Próxima semana');p.disabled=d[6]>=hoje();a.disabled=d[0]<=INI;
 c.append(a,el('span','',br(d[0])+' a '+br(d[6])),p);
 d.forEach((x,i)=>{const b=el('button',(on(x)?'on':'')+(x===dt?' sel':''),'STQQSSD'[i]);b.append(el('b','',x.slice(8)));b.disabled=x>hoje();b.setAttribute('aria-label',br(x)+(on(x)?', feito':''));b.setAttribute('aria-pressed',x===dt);b.onclick=()=>{dt=x;draw()};g.append(b)});w.append(c,g);return w}
 function cardio(x){const c=el('div','cx'),l=el('label','','Cardio em '+br(x)),i=el('input');i.type='number';i.min=0;i.max=1440;i.inputMode='numeric';i.placeholder='0';i.value=reg(x).c||'';i.onchange=()=>{const n=Math.min(1440,Math.round(+i.value));grava(x,'c',n>0?n:0);draw()};l.append(i,'minutos');c.append(l);return c}
@@ -156,10 +159,10 @@ function entraCF(txt){const a=/CF\|(\d{4}-\d\d-\d\d)\|([^|\n]*)\|([^|\n]*)\|([^\
 const pl=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase(),m={},fora=[];a[3].split(',').forEach(p=>{const[k,v]=p.split('=');if(!k.trim())return;const nome=M.find(z=>pl(z)===pl(k));if(nome&&Number(v)>0)m[nome]=Number(v);else if(!nome)fora.push(k.trim())});
 if(fora.length)return'Não reconheci: '+fora.join(', ')+'. Peça para o Claude usar só os músculos do pedido.';if(!Object.keys(m).length)return'A linha veio sem os músculos.';
 const w=limpaCF({t:a[2].trim(),d:a[4].trim(),m});if(!confirm((reg(a[1]).cf?'Já existe CrossFit em '+br(a[1])+'. Trocar por ':'Lançar em '+br(a[1])+': ')+w.t+'?'))return'';grava(a[1],'cf',w);dt=a[1];aba='semana';draw();return''}
-function calendario(){const o=[],l=el('div','sem'),A=String(ano),xs=Object.keys(s.hist).filter(x=>x.startsWith(A)),h=hoje(),a=bot('‹',()=>{ano--;draw()}),p=bot('›',()=>{ano++;draw()});a.setAttribute('aria-label','Ano anterior');p.setAttribute('aria-label','Próximo ano');a.disabled=ano<=2026;p.disabled=ano>+h.slice(0,4);
-l.append(a,el('b','',A),p);o.push(l);const c=el('div','cx');c.append(el('h3','',xs.length+(xs.length===1?' dia treinado':' dias treinados')+' em '+A),el('p','nt',D.map((t,i)=>t.l+': '+xs.filter(x=>feitos(x,i).length).length).join(' · ')),el('span','nt','CrossFit: '+xs.filter(x=>reg(x).cf).length+' · Cardio: '+xs.reduce((n,x)=>n+(reg(x).c||0),0)+' min'));o.push(c);
-o.push(bot('Ir para esta semana',()=>{ano=+hoje().slice(0,4);draw();const e=document.querySelector('.wr.agora');if(e)e.scrollIntoView({block:'center'})}),el('p','nt','Toque num dia para marcar o que você fez. Dourado é dia só de CrossFit.'));
-let mes='';for(let w=ano===2026?'2026-11-30':seg(A+'-01-01');w<=A+'-12-31';w=soma(w,7)){const d=sete(w),q=(d[0]<A?A+'-01':d[0].slice(0,7));if(q!==mes){mes=q;const n=new Date(q+'-01T12:00').toLocaleDateString('pt-BR',{month:'long'});o.push(el('h2','',n[0].toUpperCase()+n.slice(1)))}
+function calendario(){const o=[],l=el('div','sem'),A=String(ano),h=hoje(),de=seg(A+'-01-01'),ate=soma(seg(A+'-12-31'),6),xs=Object.keys(s.hist).filter(x=>x>=de&&x<=ate),a=bot('‹',()=>{ano--;draw()}),p=bot('›',()=>{ano++;draw()});a.setAttribute('aria-label','Ano anterior');p.setAttribute('aria-label','Próximo ano');a.disabled=ano<=2027;p.disabled=ano>=anoDe(h);
+l.append(a,el('b','',A),p);if(anoDe(h)>2027)o.push(l);const c=el('div','cx');c.append(el('h3','',xs.length+(xs.length===1?' dia treinado':' dias treinados')+' em '+A),el('p','nt',D.map((t,i)=>t.l+': '+xs.filter(x=>feitos(x,i).length).length).join(' · ')),el('span','nt','CrossFit: '+xs.filter(x=>reg(x).cf).length+' · Cardio: '+xs.reduce((n,x)=>n+(reg(x).c||0),0)+' min'));o.push(c);
+if(soma(de,35)<=h)o.push(bot('Ir para esta semana',()=>{ano=anoDe(hoje());draw();const e=document.querySelector('.wr.agora');if(e)e.scrollIntoView({block:'center'})}));o.push(el('p','nt','Toque num dia para marcar o que você fez. Dourado é dia só de CrossFit.'));
+let mes='';for(let w=de;w<=ate;w=soma(w,7)){const d=sete(w),q=w.slice(0,7);if(q!==mes){mes=q;const n=new Date(q+'-01T12:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'});o.push(el('h2','',n[0].toUpperCase()+n.slice(1)))}
 const r=el('div','wr'+(d.includes(h)?' agora':'')),g=el('span','pt'),n=d.filter(x=>s.hist[x]).length,ir=()=>{dt=d[6]>h?(d[0]>h?dt:h):d[6];aba='semana';draw();scrollTo(0,0)},b1=el('button','',br(w)),b2=el('button','',n+(n===1?' dia':' dias'));b1.onclick=b2.onclick=ir;b1.disabled=b2.disabled=w>h;b1.setAttribute('aria-label','Resumo da semana de '+br(w));
 d.forEach((x,i)=>{const z=reg(x),b=el('button',(z.t||z.c?'on':z.cf?'cfd':'')+(sel===x?' sel':''),'STQQSSD'[i]);b.disabled=x>h;b.setAttribute('aria-label','Marcar treino em '+br(x));b.onclick=()=>{sel=sel===x?null:x;draw()};g.append(b)});r.append(b1,g,b2);o.push(r);if(d.includes(sel))o.push(marcar(sel))}return o}
 function marcar(x){const p=el('div','pk');p.append(el('p','','O que você treinou em '+br(x)+'?'));
