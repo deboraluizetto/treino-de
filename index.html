@@ -15,7 +15,7 @@
 :root{--bg:#f4f5f0;--card:#fdfdfa;--ink:#27332b;--mute:#66726a;--line:#dde2d7;--sage:#4f7259;--soft:#e2ebdf;--warn:#8a6a2f;--warnbg:#f3ecd9;--d:'Cormorant Garamond',Georgia,serif;--b:'Jost',system-ui,sans-serif;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171c18;--card:#1f2621;--ink:#e6ebe3;--mute:#9daa9f;--line:#323c34;--sage:#9dc0a4;--soft:#2b392e;--warn:#dcc48a;--warnbg:#383123;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#171c18;--card:#1f2621;--ink:#e6ebe3;--mute:#9daa9f;--line:#323c34;--sage:#9dc0a4;--soft:#2b392e;--warn:#dcc48a;--warnbg:#383123;color-scheme:dark}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:300 15px/1.45 var(--b)}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:300 15px/1.45 var(--b)}
 main{max-width:520px;margin:0 auto;padding:20px 16px 48px}h1,h2{font-family:var(--d);font-weight:600;margin:0;text-wrap:balance}h1{font-size:32px}h2{font-size:23px}
 button,input{font:inherit;color:inherit}button{background:var(--card);border:1px solid var(--line);border-radius:8px;cursor:pointer;min-height:38px;min-width:38px}
 button:focus-visible,input:focus-visible{outline:2px solid var(--sage);outline-offset:2px}button:disabled{opacity:.45}
@@ -27,11 +27,18 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--sage);outline-o
 <main>
 <style>
 .week{display:flex;align-items:center;justify-content:space-between;margin:10px 0;gap:8px}.week span{font-weight:400}
-nav{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;margin-bottom:18px}nav button{grid-column:span 4}nav button:nth-child(4),nav button:nth-child(5){grid-column:span 6}nav button[aria-selected=true]{background:var(--sage);border-color:var(--sage);color:var(--bg);font-weight:500}
+nav{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;margin-bottom:18px}nav button{grid-column:span 4}nav button.tem::after{content:' •';color:var(--sage);font-weight:500}nav button[aria-selected=true]::after{color:inherit}nav button[aria-selected=true]{background:var(--sage);border-color:var(--sage);color:var(--bg);font-weight:500}
+nav#guias{margin:12px 0}
+#dias{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:12px}#dias button{padding:4px 0;min-width:0;line-height:1.25;font-size:15px;font-variant-numeric:tabular-nums}#dias small{display:block;font-size:11px;color:var(--mute)}#dias button::after{content:'';display:block;width:6px;height:6px;border-radius:50%;margin:3px auto 0}#dias .on::after{background:var(--sage)}#dias .hj{border-color:var(--sage)}
+#dias button[aria-pressed=true]{background:var(--sage);border-color:var(--sage);color:var(--bg);font-weight:500}#dias button[aria-pressed=true] small{color:inherit}#dias button[aria-pressed=true].on::after{background:var(--bg)}
+#dt-t{margin-bottom:2px;font-variant-numeric:lining-nums}#dt-r{margin:0 0 10px}
 #status{color:var(--mute);font-size:13px;min-height:18px}
 </style>
 <h1>Meu treino</h1>
+<nav id="guias"></nav>
 <div class="week"><button id="prev" aria-label="Semana anterior">‹</button><span id="wk"></span><button id="next" aria-label="Próxima semana">›</button></div>
+<div id="dias"></div>
+<h2 id="dt-t"></h2><p id="dt-r" class="note"></p>
 <nav id="tabs"></nav>
 <style>
 .head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}.head small{color:var(--mute)}
@@ -54,6 +61,7 @@ nav{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;margin-bottom:18px
 .wrow>button{background:none;border:0;padding:0;font-size:13px}.wrow>button:last-child{font-weight:500}
 .dots{display:flex;justify-content:space-between}.dots button{width:28px;height:28px;min-width:0;min-height:0;padding:0;border-radius:50%;font-size:11px;color:var(--mute)}.dots button.on{background:var(--sage);border-color:var(--sage);color:var(--bg)}.dots button.sel{outline:2px solid var(--sage);outline-offset:1px}
 .pick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;font-size:13px}.pick span{width:100%;color:var(--mute)}.pick button{padding:0 12px}.pick button[aria-pressed=true]{background:var(--sage);border-color:var(--sage);color:var(--bg)}
+.pick .abre{width:100%;background:var(--sage);border-color:var(--sage);color:var(--bg);font-weight:500}
 #cal h2{margin:14px 0 8px}
 .when{display:flex;align-items:center;gap:8px;margin-bottom:8px;color:var(--mute);font-size:13px}.when input{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:16px}
 </style>
@@ -116,18 +124,19 @@ const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Stri
 const monday=d=>{d=new Date(d);d.setHours(12,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d};
 const br=s=>s.slice(8,10)+'/'+s.slice(5,7);
 const fmt=n=>String(Math.round(n*10)/10).replace('.',',');
-let sel=null,week=monday(new Date()),tab='Perna 1';
+let sel=null,dia=iso(new Date()),week=monday(new Date()),tab='Dia'; // 'Dia' = dia aberto sem treino escolhido
 const S={feitos:{},cargas:{},crossfit:{},cardio:{}};let db=null,ready=false,got=new Set();
 const wid=()=>iso(week);
 const sessions=(w,t)=>Object.keys(S.feitos).filter(k=>k===w+'_'+t||k.startsWith(w+'_'+t+'_')).sort((a,b)=>(S.feitos[a].data||'').localeCompare(S.feitos[b].data||'')||a.localeCompare(b));
 const freeKey=(w,t)=>{let k=w+'_'+t,n=1;while(S.feitos[k])k=w+'_'+t+'_'+(++n);return k};
 let ses=null;
-function curKey(){
-  if(ses)return ses;
-  const l=sessions(wid(),tab),today=iso(new Date());
-  if(iso(monday(new Date()))!==wid())return l[l.length-1]||freeKey(wid(),tab);
-  return l.find(k=>S.feitos[k].data===today)||l.find(k=>!S.feitos[k].data)||freeKey(wid(),tab);
-}
+const soma=(x,n)=>{const d=new Date(x+'T12:00');d.setDate(d.getDate()+n);return iso(d)};
+const noDia=t=>sessions(wid(),t).filter(k=>S.feitos[k].data===dia);
+const fez=k=>Object.values(S.feitos[k].itens||{}).includes('sim');
+function curKey(){const l=noDia(tab);return ses||l.find(fez)||l[0]||freeKey(wid(),tab)}
+function vaiPara(x){dia=x;week=monday(new Date(x+'T12:00'))}
+// Abre a tela de um dia: já no treino marcado nele, ou vazia para escolher.
+function abreDia(x){vaiPara(x);const l=Object.keys(P).filter(t=>noDia(t).length);tab=l.find(t=>noDia(t).some(fez))||l[0]||'Dia';build()}
 const marks=()=>(S.feitos[curKey()]||{}).itens||{};
 
 async function save(col,id,data){
@@ -141,54 +150,64 @@ async function save(col,id,data){
 
 function cardioField(day,id){
   const l=el('label','cd'),i=el('input');l.append(el('span','',day?'Cardio em '+br(day):'Cardio'));
-  i.type='number';i.min=0;i.inputMode='numeric';i.id=id;i.placeholder='0';i.disabled=!ready||!day;
+  i.type='number';i.min=0;i.inputMode='numeric';i.id=id;i.placeholder='0';i.disabled=!ready||!day||(day>iso(new Date())&&!S.cardio[day]);
   i.value=(S.cardio[day]||{}).min||'';
   i.onchange=()=>{const n=Math.round(Number(i.value));save('cardio',day,n>0?{data:day,min:n}:null)};
   l.append(i,el('span','sr','minutos'));l.lastChild.style.width='auto';return l;
 }
-let cday=null;
-function cardioDay(){
-  const today=iso(new Date()),end=new Date(week);end.setDate(end.getDate()+6);
-  if(!cday||cday<wid()||cday>iso(end))cday=iso(monday(new Date()))===wid()?today:wid();
-  return cday;
-}
 function cardioTab(){
   const box=$('cardio');if(box.contains(document.activeElement))return;box.textContent='';
-  const day=cardioDay(),end=new Date(week);end.setDate(end.getDate()+6);
-  const lab=el('label','when','Dia'),dt=el('input');dt.type='date';dt.id='cdt';dt.min=wid();dt.max=iso(end);dt.value=day;
-  dt.onchange=()=>{if(dt.value>=dt.min&&dt.value<=dt.max){cday=dt.value;dt.blur();cardioTab()}};lab.append(dt);
-  const c=el('div','box');c.append(cardioField(day,'cmin'));box.append(el('h2','','Cardio'),lab,c);
+  const c=el('div','box');c.append(cardioField(dia,'cmin'));box.append(c);
+}
+
+function topo(){
+  const g=$('guias'),nav=$('tabs'),st=$('dias'),h=iso(new Date()),geral=tab==='Resumo'||tab==='Calendário';
+  // Reaproveita os botões: recriar no meio de um toque faria o toque se perder.
+  const bt=(p,i)=>p.children[i]||p.appendChild(el('button'));
+  [['Hoje',!geral&&dia===h,()=>abreDia(h)],['Resumo',tab==='Resumo',()=>{tab='Resumo';build()}],['Calendário',tab==='Calendário',()=>{tab='Calendário';build()}]].forEach(([k,on,ir],i)=>{
+    const b=bt(g,i);b.textContent=k;b.setAttribute('aria-selected',on);b.onclick=ir});
+  document.querySelector('.week').hidden=st.hidden=tab==='Calendário';nav.hidden=$('dt-t').hidden=$('dt-r').hidden=geral;
+  const treinos=x=>{const o=[];for(const t in P)for(const k of sessions(wid(),t))if(S.feitos[k].data===x&&fez(k))o.push(t);
+    for(const w of Object.values(S.crossfit))if(w.data===x)o.push(w.titulo&&w.titulo!=='CrossFit'?'CrossFit ('+w.titulo+')':'CrossFit');
+    if(S.cardio[x])o.push('Cardio '+S.cardio[x].min+' min');return o};
+  for(let i=0;i<7;i++){const x=soma(wid(),i),b=bt(st,i);b.className=(treinos(x).length?'on':'')+(x===h?' hj':'');
+    b.replaceChildren(el('small','',['seg','ter','qua','qui','sex','sáb','dom'][i]),x.slice(8,10));
+    b.setAttribute('aria-pressed',!geral&&x===dia);b.setAttribute('aria-label','Abrir '+br(x));b.onclick=()=>abreDia(x)}
+  const nome=new Date(dia+'T12:00').toLocaleDateString('pt-BR',{weekday:'long'}),l=treinos(dia);
+  $('dt-t').textContent=nome[0].toUpperCase()+nome.slice(1)+', '+br(dia)+(dia===h?' (hoje)':'');
+  $('dt-r').textContent=l.length?'Feito: '+l.join(' · '):dia>h?'Este dia ainda não chegou. Dá para ver o treino, mas não marcar.':'Nada marcado neste dia.';
+  [...Object.keys(P),'Cardio'].forEach((k,i)=>{const b=bt(nav,i);b.className=(k==='Cardio'?S.cardio[dia]:noDia(k).some(fez))?'tem':'';b.textContent=k;b.setAttribute('aria-selected',k===tab);b.onclick=()=>{tab=k;build()}});
 }
 
 function build(){
   ses=null;
-  const nav=$('tabs');nav.textContent='';
-  for(const k of [...Object.keys(P),'Cardio','Resumo','Calendário']){const b=el('button','',k);b.setAttribute('aria-selected',k===tab);b.onclick=()=>{tab=k;build()};nav.append(b)}
   const end=new Date(week);end.setDate(end.getDate()+6);$('wk').textContent=br(wid())+' a '+br(iso(end));
-  $('sum').hidden=tab!=='Resumo';$('day').hidden=!P[tab];$('cal').hidden=tab!=='Calendário';$('cardio').hidden=tab!=='Cardio';
+  $('sum').hidden=tab!=='Resumo';$('day').hidden=!P[tab]&&tab!=='Dia';$('cal').hidden=tab!=='Calendário';$('cardio').hidden=tab!=='Cardio';
   const day=$('day');day.textContent='';
+  if(tab==='Dia'){day.append(el('div','box',dia>iso(new Date())?'Toque num treino acima para ver os exercícios.':'Toque num treino acima para abrir e marcar neste dia.'));const c=el('div','box');c.id='cdbox';day.append(c)}
   if(P[tab]){
     const h=el('div','head');h.append(el('h2','',P[tab][0]),el('small','',''));h.lastChild.id='count';day.append(h,el('p','note',P[tab][2]));
     const chips=el('div','pick');chips.id='ses';day.append(chips);
-    const when=el('label','when','Dia do treino'),dt=el('input');dt.type='date';dt.id='dt';dt.min=wid();dt.max=iso(end);
-    dt.onchange=()=>{const k=curKey();ses=k;if(dt.value&&(dt.value<dt.min||dt.value>dt.max)){$('status').textContent='Escolha um dia desta semana, ou troque a semana nas setas.';paint();return}
-      save('feitos',k,{itens:marks(),data:dt.value})};
-    when.append(dt);day.append(when);
     for(const [id,nome,s,reps,,desc,como,obj] of P[tab][1]){
       const c=el('article','ex');c.id='x-'+id;const top=el('div','top'),info=el('div','info');
       info.append(el('div','nm',nome),el('div','sr',s+' séries x '+reps+' · descanso '+desc));top.append(info);
       for(const [v,sym,lab] of [['sim','✓','Fiz'],['nao','✕','Não fiz']]){
         const b=el('button','',sym);b.dataset.v=v;b.setAttribute('aria-label',lab+': '+nome);
         b.onclick=()=>{const k=curKey(),it={...marks()};ses=k;it[id]===v?delete it[id]:it[id]=v;
-          let data=(S.feitos[k]||{}).data||'';
-          if(!data&&iso(monday(new Date()))===wid())data=iso(new Date());
-          save('feitos',k,Object.keys(it).length?{itens:it,data}:null)};top.append(b)}
+          if(!Object.keys(it).length)ses=null;
+          save('feitos',k,Object.keys(it).length?{itens:it,data:dia}:null)};top.append(b)}
       const load=el('div','load'),inp=el('input');inp.id='kg-'+id;inp.inputMode='decimal';inp.setAttribute('aria-label','Carga em kg: '+nome);inp.placeholder='kg';
       inp.onchange=()=>{const h={...((S.cargas[id]||{}).h||{})},raw=inp.value.trim().replace(',','.'),n=Number(raw);
         if(!raw)delete h[wid()];else if(isFinite(n)&&n>=0)h[wid()]=n;else{$('status').textContent='Digite a carga só com números, como 22,5.';return}
         save('cargas',id,{h})};
       load.append(inp,el('span','sr','kg'),el('span','hist'));const det=el('details');det.append(el('summary','','Como fazer'),el('p','',obj[0]+'. '+obj[1]),el('p','',como));c.append(top,load,det);day.append(c)}
     const cd=el('div','box');cd.id='cdbox';day.append(cd);
+    // Corrige um treino marcado no dia errado.
+    const when=el('label','when','Mudar este treino para o dia'),dt=el('input');when.id='muda';dt.type='date';dt.id='dt';dt.min=wid();dt.max=soma(wid(),6)<iso(new Date())?soma(wid(),6):iso(new Date());
+    dt.onchange=()=>{const k=curKey(),x=dt.value;if(!S.feitos[k]||!x||x===dia)return;
+      if(x<dt.min||x>dt.max){$('status').textContent='Escolha um dia desta semana que já tenha chegado.';dt.value=dia;return}
+      dt.blur();const f=S.feitos[k],t=tab;save('feitos',k,{itens:f.itens,data:x});vaiPara(x);tab=t;build();ses=k;paint()};
+    when.append(dt);day.append(when);
   }
   paint();
 }
@@ -217,18 +236,18 @@ function calendar(){
     for(const t in P)for(const k of sessions(days[0],t)){const f=S.feitos[k];if(Object.values(f.itens||{}).includes('sim')){days.includes(f.data)?went.add(f.data):undated++}}
     for(const c of Object.values(S.cardio))if(days.includes(c.data))went.add(c.data);
     const n=Math.min(7,went.size+undated),row=el('div','wrow'),dots=el('span','dots'),today=iso(new Date());
-    const open=()=>{week=start;tab='Resumo';build();scrollTo(0,0)};
+    const open=()=>{const h=iso(new Date());vaiPara(days.includes(h)?h:days[0]);tab='Resumo';build();scrollTo(0,0)};
     const lab=el('button','',br(days[0])),tot=el('button','',n+(n===1?' dia':' dias'));
     lab.setAttribute('aria-label','Resumo da semana de '+br(days[0]));lab.onclick=tot.onclick=open;
     days.forEach((x,i)=>{const c=el('button',(went.has(x)?'on':'')+(sel===x?' sel':''),'STQQSSD'[i]);
-      c.disabled=!ready||x>today;c.setAttribute('aria-label','Marcar treino em '+br(x));
-      c.onclick=()=>{sel=sel===x?null:x;calendar()};dots.append(c)});
+      c.disabled=!ready;c.setAttribute('aria-label','Dia '+br(x));
+      c.onclick=()=>{if(x>today){abreDia(x);scrollTo(0,0);return}sel=sel===x?null:x;calendar()};dots.append(c)});
     row.append(lab,dots,tot);box.append(row);
     if(days.includes(sel))box.append(picker(days[0],sel))}
 }
 
 function picker(w,day){
-  const p=el('div','pick');p.append(el('span','','O que você treinou em '+br(day)+'?'));
+  const p=el('div','pick'),ab=el('button','abre','Abrir o dia '+br(day)+' ›');ab.onclick=()=>{abreDia(day);scrollTo(0,0)};p.append(ab,el('span','','Ou marque direto o que você treinou:'));
   for(const t in P){const l=sessions(w,t),mine=l.find(k=>S.feitos[k].data===day),b=el('button','',t);b.setAttribute('aria-pressed',!!mine);
     b.onclick=()=>{if(mine){if(b.textContent===t){b.textContent='Apagar '+t+'?';return}save('feitos',mine,null);return}
       const k=l.find(k=>!S.feitos[k].data)||freeKey(w,t),it={...((S.feitos[k]||{}).itens||{})};for(const [id] of P[t][1])if(!it[id]&&!OPC.has(id))it[id]='sim';
@@ -241,18 +260,19 @@ function picker(w,day){
 }
 
 function paint(){
-  document.querySelectorAll('button[data-v],.load input,#dt').forEach(e=>e.disabled=!ready);
+  topo();
+  const trava=!ready||(dia>iso(new Date())&&!(P[tab]&&S.feitos[curKey()]));
+  document.querySelectorAll('button[data-v],.load input,#dt').forEach(e=>e.disabled=trava);
+  const caixa=()=>{const cd=$('cdbox');if(cd&&!cd.contains(document.activeElement)){cd.textContent='';cd.append(cardioField(dia,'cmin-day'))}};
+  if(tab==='Dia'){caixa();return}
   if(tab==='Calendário'){calendar();return}
   if(tab==='Cardio'){cardioTab();return}
   if(P[tab]){
-    const key=curKey(),dt=$('dt');if(dt&&document.activeElement!==dt)dt.value=(S.feitos[key]||{}).data||'';
-    const chips=$('ses'),l=sessions(wid(),tab);if(chips){chips.textContent='';
-      if(l.length){chips.append(el('span','','Vezes nesta semana: '+l.length));
-        for(const k of l.includes(key)?l:[...l,key]){const d=(S.feitos[k]||{}).data,b=el('button','',!S.feitos[k]?'Novo':d?br(d):'sem data');b.setAttribute('aria-pressed',k===key);b.onclick=()=>{ses=k;paint()};chips.append(b)}
-        if(l.includes(key)){const b=el('button','','+ Repetir');b.onclick=()=>{ses=freeKey(wid(),tab);paint()};chips.append(b)}}}
-    const it=marks();
-    const cd=$('cdbox');if(cd&&!cd.contains(document.activeElement)){cd.textContent='';
-      const d=(S.feitos[key]||{}).data||(iso(monday(new Date()))===wid()?iso(new Date()):'');cd.append(cardioField(d,'cmin-day'))}let n=0;
+    const key=curKey(),dt=$('dt');if(dt&&document.activeElement!==dt)dt.value=dia;$('muda').hidden=!S.feitos[key];
+    const chips=$('ses'),l=noDia(tab),solto=sessions(wid(),tab).filter(k=>!S.feitos[k].data);if(chips){chips.textContent='';
+      if(l.length>1)l.forEach((k,i)=>{const b=el('button','',(i+1)+'ª vez no dia');b.setAttribute('aria-pressed',k===key);b.onclick=()=>{ses=k;paint()};chips.append(b)});
+      if(solto.length&&!l.length&&dia<=iso(new Date())){chips.append(el('span','','Há um '+tab+' desta semana salvo sem dia.'));const b=el('button','','Foi neste dia');b.onclick=()=>save('feitos',solto[0],{itens:S.feitos[solto[0]].itens||{},data:dia});chips.append(b)}}
+    const it=marks();caixa();let n=0;
     for(const [id] of P[tab][1]){const c=$('x-'+id);if(!c)return;
       c.className='ex'+(it[id]==='sim'?' ok':it[id]==='nao'?' no':'');if(it[id]==='sim')n++;
       c.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',it[id]===b.dataset.v));
@@ -286,8 +306,9 @@ function paint(){
   box.append(caixaCF());
 }
 
-$('prev').onclick=()=>{week.setDate(week.getDate()-7);build()};
-$('next').onclick=()=>{week.setDate(week.getDate()+7);build()};
+const muda=n=>{const x=soma(dia,n);if(tab==='Resumo'){vaiPara(x);build()}else abreDia(x)};
+$('prev').onclick=()=>muda(-7);
+$('next').onclick=()=>muda(7);
 // ---- Acréscimos do app da Dé (o resto é o app do Rê) ----
 const K='treino-de-2',hoje=()=>iso(new Date());
 const dataOk=x=>typeof x==='string'&&/^20\d\d-\d\d-\d\d$/.test(x)&&!isNaN(new Date(x+'T12:00'))&&iso(new Date(x+'T12:00'))===x;
@@ -331,7 +352,7 @@ function lancaCF(txt){
   if(!Object.keys(m).length)return'A linha veio sem os músculos.';
   const titulo=a[2].trim().slice(0,80)||'CrossFit',ja=S.crossfit[a[1]];
   if(!confirm((ja?'Já existe CrossFit em '+br(a[1])+'. Trocar por ':'Lançar em '+br(a[1])+': ')+titulo+'?'))return'';
-  week=monday(new Date(a[1]+'T12:00'));tab='Resumo';save('crossfit',a[1],{data:a[1],titulo,descricao:a[4].trim().slice(0,400),musculos:musculos(m)});build();return'';
+  vaiPara(a[1]);tab='Resumo';save('crossfit',a[1],{data:a[1],titulo,descricao:a[4].trim().slice(0,400),musculos:musculos(m)});build();return'';
 }
 function caixaCF(){
   const c=el('div','box'),ta=el('textarea'),ms=el('p','note'),cp=el('button','','Copiar pedido'),ok=el('button','','Lançar CrossFit');ta.id='cftxt';ta.placeholder='Cole aqui a linha que começa com CF|';ta.setAttribute('aria-label','Resposta do Claude');ms.setAttribute('role','status');
@@ -351,14 +372,14 @@ $('bkArq').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
 // App instalado fica aberto por dias: ao voltar, relê os registros e vira a semana.
 let visto=hoje();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const h=hoje(),novo=h!==visto,campo=/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||'');if(!novo&&campo)return;
-  carrega();if(novo){if(wid()===semanaDe(visto))week=monday(new Date());visto=h;cday=null;build()}else paint()});
+  carrega();if(novo){const era=dia===visto;visto=h;if(era&&tab!=='Resumo'&&tab!=='Calendário')abreDia(h);else{if(era)vaiPara(h);build()}}else paint()});
 addEventListener('storage',e=>{if(e.key===K){carrega();paint()}});
 function linkCF(){if(!location.hash.startsWith('#CF'))return;let t='';try{t=decodeURIComponent(location.hash.slice(1))}catch(e){}history.replaceState(null,'',location.pathname);const r=lancaCF(t);if(r)alert(r)}
 addEventListener('hashchange',linkCF);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 carrega();ready=true;$('status').textContent='Os registros ficam só neste aparelho.';
-build();linkCF();
+abreDia(hoje());linkCF();
 </script>
 </body>
 </html>
