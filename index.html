@@ -87,25 +87,28 @@ const D=[
 ['b45','Extensão de quadril no banco 45° (romano)','Glúteo e posterior',3,'10–15','60–90 s','Apoio abaixo do osso do quadril, pés um pouco para fora. Anilha junto ao peito. Suba só até alinhar o corpo.'],
 ['ext','Cadeira extensora','Quadríceps',3,'10–15','60–90 s','Estenda os joelhos, segure um instante e desça devagar.'],
 ['abd2','Abdutor na máquina','Glúteo médio',4,'15–25','60–90 s','Ritmo controlado até perto da falha.']]},
-{l:'Braço 1',d:'Costas',t:'Costas e braços',f:'Sem tempo? Faça os marcados com ★',x:[
+{l:'Braço 1',d:'Costas',t:'Costas e braços',f:'Faça os marcados com ★. Os opcionais, só se quiser.',x:[
 ['pux','★ Puxada frontal','Costas',3,'8–12','90 s','Puxe a barra até o alto do peito levando os cotovelos para baixo, sem balançar o tronco.'],
-['rbaixa','Remada baixa','Costas',3,'8–12','90 s','Coluna reta, puxe em direção ao umbigo e aproxime as escápulas.'],
+['rbaixa','★ Remada baixa','Costas',3,'8–12','90 s','Coluna reta, puxe em direção ao umbigo e aproxime as escápulas.'],
 ['rdir','★ Rosca direta','Bíceps',3,'8–12','60–90 s','Cotovelos parados ao lado do corpo, suba sem jogar o quadril e desça devagar.'],
-['mart','Rosca martelo','Bíceps e antebraço',2,'10–12','60 s','Halteres com as palmas voltadas uma para a outra.'],
+['mart','Rosca martelo (opcional)','Bíceps e antebraço',2,'10–12','60 s','Halteres com as palmas voltadas uma para a outra.'],
 ['corda','★ Tríceps na corda','Tríceps',3,'10–15','60–90 s','Cotovelos junto ao corpo, estenda até o fim e abra a corda embaixo.'],
-['franc','Tríceps francês na polia','Tríceps',2,'10–15','60 s','De costas para a polia, cotovelos apontados para a frente. Estenda sem arquear a lombar.']]},
-{l:'Braço 2',d:'Variação',t:'Costas e braços: variação',f:'Sem tempo? Faça os marcados com ★',x:[
+['franc','★ Tríceps francês na polia','Tríceps',2,'10–15','60 s','De costas para a polia, cotovelos apontados para a frente. Estenda sem arquear a lombar.']]},
+{l:'Braço 2',d:'Variação',t:'Costas e peito',f:'Faça os marcados com ★. Os opcionais, só se quiser.',x:[
 ['serr','★ Remada unilateral com halter','Costas',3,'8–12 cada','60–90 s','Apoie mão e joelho no banco e leve o cotovelo em direção ao quadril.'],
-['pdown','Pulldown com braços estendidos','Costas',3,'12–15','60 s','Na polia alta, braços quase retos, desça a barra até as coxas.'],
-['rinc','★ Rosca no banco inclinado','Bíceps',3,'10–12','60–90 s','Deitada no banco inclinado, braços soltos para trás. Suba sem mexer os cotovelos.'],
-['scott','Rosca Scott','Bíceps',2,'10–12','60 s','Braços apoiados, desça quase até estender, com controle.'],
-['testa','★ Tríceps testa','Tríceps',3,'8–12','90 s','Deitada, dobre só os cotovelos levando a barra em direção à testa. Comece leve.'],
-['banco','Tríceps unilateral na polia','Tríceps',2,'12–15 cada','60 s','Cotovelo fixo ao lado do corpo, estenda até o fim.']]}];
-const O={"pelv": ["Carga pesada", "Objetivo: força. Coloque o máximo que fizer bem."], "agach": ["Carga pesada", "Objetivo: força. Profundidade antes do peso."], "rdl": ["Carga pesada", "Objetivo: força no posterior e glúteo."], "abd1": ["Carga moderada", "Objetivo: lateral do glúteo."], "bulg": ["Carga moderada", "Objetivo: glúteo, um lado de cada vez."], "step": ["Carga moderada", "Objetivo: glúteo e equilíbrio."], "flex": ["Carga moderada", "Objetivo: posterior de coxa."], "polia": ["Carga leve", "Objetivo: lateral do glúteo, movimento limpo."], "leg": ["Carga moderada", "Objetivo: volume de glúteo e coxa."], "pausa": ["Carga moderada", "Objetivo: contração. Menos peso que na Perna 1."], "b45": ["Carga moderada", "Objetivo: glúteo e posterior."], "ext": ["Carga moderada", "Objetivo: frente da coxa."], "abd2": ["Carga leve", "Objetivo: queimar a lateral do glúteo."], "pux": ["Carga pesada", "Objetivo: largura das costas."], "rbaixa": ["Carga moderada", "Objetivo: meio das costas."], "rdir": ["Carga pesada", "Objetivo: força no bíceps."], "mart": ["Carga moderada", "Objetivo: bíceps e antebraço."], "corda": ["Carga moderada", "Objetivo: tríceps."], "franc": ["Carga leve", "Objetivo: alongar o tríceps."], "serr": ["Carga pesada", "Objetivo: força nas costas."], "pdown": ["Carga leve", "Objetivo: sentir as costas, sem usar o bíceps."], "rinc": ["Carga moderada", "Objetivo: alongar o bíceps."], "scott": ["Carga moderada", "Objetivo: isolar o bíceps."], "testa": ["Carga moderada", "Objetivo: tríceps. Comece leve."], "banco": ["Carga leve", "Objetivo: finalizar o tríceps."]};
+['pdown','★ Pulldown com braços estendidos','Costas',3,'12–15','60 s','Na polia alta, braços quase retos, desça a barra até as coxas.'],
+['sup','★ Supino com halteres','Peito',3,'8–12','90 s','Deitada no banco, pés firmes no chão. Desça os halteres até a linha do peito e empurre para cima, sem bater um no outro.'],
+['desenv','Desenvolvimento com halteres (opcional)','Ombro',3,'8–12','60–90 s','Sentada, costas apoiadas. Empurre os halteres da altura dos ombros para cima, sem arquear a lombar.'],
+['rinc','Rosca no banco inclinado (opcional)','Bíceps',3,'10–12','60–90 s','Deitada no banco inclinado, braços soltos para trás. Suba sem mexer os cotovelos.'],
+['scott','Rosca Scott (opcional)','Bíceps',2,'10–12','60 s','Braços apoiados, desça quase até estender, com controle.'],
+['testa','Tríceps testa (opcional)','Tríceps',3,'8–12','90 s','Deitada, dobre só os cotovelos levando a barra em direção à testa. Comece leve.'],
+['banco','Tríceps unilateral na polia (opcional)','Tríceps',2,'12–15 cada','60 s','Cotovelo fixo ao lado do corpo, estenda até o fim.']]}];
+const O={"pelv": ["Carga pesada", "Objetivo: força. Coloque o máximo que fizer bem."], "agach": ["Carga pesada", "Objetivo: força. Profundidade antes do peso."], "rdl": ["Carga pesada", "Objetivo: força no posterior e glúteo."], "abd1": ["Carga moderada", "Objetivo: lateral do glúteo."], "bulg": ["Carga moderada", "Objetivo: glúteo, um lado de cada vez."], "step": ["Carga moderada", "Objetivo: glúteo e equilíbrio."], "flex": ["Carga moderada", "Objetivo: posterior de coxa."], "polia": ["Carga leve", "Objetivo: lateral do glúteo, movimento limpo."], "leg": ["Carga moderada", "Objetivo: volume de glúteo e coxa."], "pausa": ["Carga moderada", "Objetivo: contração. Menos peso que na Perna 1."], "b45": ["Carga moderada", "Objetivo: glúteo e posterior."], "ext": ["Carga moderada", "Objetivo: frente da coxa."], "abd2": ["Carga leve", "Objetivo: queimar a lateral do glúteo."], "pux": ["Carga pesada", "Objetivo: largura das costas."], "rbaixa": ["Carga moderada", "Objetivo: meio das costas."], "rdir": ["Carga pesada", "Objetivo: força no bíceps."], "mart": ["Carga moderada", "Objetivo: bíceps e antebraço."], "corda": ["Carga moderada", "Objetivo: tríceps."], "franc": ["Carga leve", "Objetivo: alongar o tríceps."], "serr": ["Carga pesada", "Objetivo: força nas costas."], "pdown": ["Carga leve", "Objetivo: sentir as costas, sem usar o bíceps."], "sup": ["Carga moderada", "Objetivo: peito."], "desenv": ["Carga moderada", "Objetivo: ombros. Comece leve."], "rinc": ["Carga moderada", "Objetivo: alongar o bíceps."], "scott": ["Carga moderada", "Objetivo: isolar o bíceps."], "testa": ["Carga moderada", "Objetivo: tríceps. Comece leve."], "banco": ["Carga leve", "Objetivo: finalizar o tríceps."]};
 const gl={'Glúteos':1},px={Costas:1,'Bíceps':.5},bi={'Bíceps':1},tr={'Tríceps':1};
-const MU={pelv:{'Glúteos':1,Posterior:.5},agach:{'Quadríceps':1,'Glúteos':1},rdl:{Posterior:1,'Glúteos':1,Costas:.5},abd1:gl,bulg:{'Quadríceps':1,'Glúteos':1},step:{'Glúteos':1,'Quadríceps':.5},flex:{Posterior:1},polia:gl,leg:{'Glúteos':1,'Quadríceps':1},pausa:{'Glúteos':1,Posterior:.5},b45:{'Glúteos':1,Posterior:1},ext:{'Quadríceps':1},abd2:gl,pux:px,rbaixa:px,rdir:bi,mart:bi,corda:tr,franc:tr,serr:px,pdown:{Costas:1},rinc:bi,scott:bi,testa:tr,banco:tr};
+const MU={pelv:{'Glúteos':1,Posterior:.5},agach:{'Quadríceps':1,'Glúteos':1},rdl:{Posterior:1,'Glúteos':1,Costas:.5},abd1:gl,bulg:{'Quadríceps':1,'Glúteos':1},step:{'Glúteos':1,'Quadríceps':.5},flex:{Posterior:1},polia:gl,leg:{'Glúteos':1,'Quadríceps':1},pausa:{'Glúteos':1,Posterior:.5},b45:{'Glúteos':1,Posterior:1},ext:{'Quadríceps':1},abd2:gl,pux:px,rbaixa:px,rdir:bi,mart:bi,corda:tr,franc:tr,serr:px,pdown:{Costas:1},sup:{Peito:1,'Tríceps':.5,Ombro:.5},desenv:{Ombro:1,'Tríceps':.5},rinc:bi,scott:bi,testa:tr,banco:tr};
 // [id, nome, séries, reps, músculos, descanso, como fazer, objetivo]
 const P=Object.fromEntries(D.map(d=>[d.l,[d.t,d.x.map(([id,n,,s,r,p,como])=>[id,n,s,r,MU[id],p,como,O[id]]),d.f]]));
+const OPC=new Set(D.flatMap(d=>d.x.filter(e=>e[1].endsWith('(opcional)')).map(e=>e[0]))); // opcional só conta quando ela marca
 const LIMITE={'Glúteos':36}; // o plano dela é focado em glúteo; os demais seguem 20
 const $=i=>document.getElementById(i);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -193,7 +196,7 @@ function build(){
 function tally(){
   const z=()=>Object.fromEntries(M.map(m=>[m,0]));const gym=z(),cf=z(),left=z();let ok=0,no=0,tot=0;
   for(const d in P){const l=sessions(wid(),d);
-    for(const it of l.length?l.map(k=>S.feitos[k].itens||{}):[{}])for(const [id,,s,,mu] of P[d][1]){tot++;
+    for(const it of l.length?l.map(k=>S.feitos[k].itens||{}):[{}])for(const [id,,s,,mu] of P[d][1]){if(OPC.has(id)&&!it[id])continue;tot++;
       if(it[id]==='sim'){ok++;for(const m in mu)gym[m]+=s*mu[m]}else if(it[id]==='nao')no++;else for(const m in mu)left[m]+=s*mu[m]}}
   const end=new Date(week);end.setDate(end.getDate()+6);
   const wods=Object.entries(S.crossfit).filter(([,w])=>w.data>=wid()&&w.data<=iso(end)).sort((a,b)=>a[1].data<b[1].data?-1:1);
@@ -228,7 +231,7 @@ function picker(w,day){
   const p=el('div','pick');p.append(el('span','','O que você treinou em '+br(day)+'?'));
   for(const t in P){const l=sessions(w,t),mine=l.find(k=>S.feitos[k].data===day),b=el('button','',t);b.setAttribute('aria-pressed',!!mine);
     b.onclick=()=>{if(mine){if(b.textContent===t){b.textContent='Apagar '+t+'?';return}save('feitos',mine,null);return}
-      const k=l.find(k=>!S.feitos[k].data)||freeKey(w,t),it={...((S.feitos[k]||{}).itens||{})};for(const [id] of P[t][1])if(!it[id])it[id]='sim';
+      const k=l.find(k=>!S.feitos[k].data)||freeKey(w,t),it={...((S.feitos[k]||{}).itens||{})};for(const [id] of P[t][1])if(!it[id]&&!OPC.has(id))it[id]='sim';
       save('feitos',k,{itens:it,data:day})};p.append(b)}
   const cf=Object.entries(S.crossfit).find(([,v])=>v.data===day),b=el('button','','CrossFit');b.setAttribute('aria-pressed',!!cf);
   b.onclick=()=>{if(!cf){save('crossfit',day,{data:day,titulo:'CrossFit',descricao:'Sem detalhes.',musculos:{}});return}
@@ -256,7 +259,7 @@ function paint(){
       const h=(S.cargas[id]||{}).h||{},inp=$('kg-'+id);if(document.activeElement!==inp)inp.value=h[wid()]!=null?fmt(h[wid()]):'';
       const past=Object.keys(h).filter(k=>k<wid()).sort().slice(-4);
       c.querySelector('.hist').textContent=past.length?'antes: '+past.map(k=>fmt(h[k])).join(' → '):''}
-    $('count').textContent=n+' de '+P[tab][1].length+' feitos';return}
+    $('count').textContent=n+' de '+P[tab][1].filter(([id])=>!OPC.has(id)||it[id]==='sim').length+' feitos';return}
   const t=tally(),box=$('sum');box.textContent='';
   box.append(el('h2','','Resumo da semana'),el('p','',t.ok+' feitos, '+t.no+' não feitos, '+(t.tot-t.ok-t.no)+' pendentes. CrossFit: '+t.wods.length+' treino(s).'));
   const total=M.reduce((a,m)=>a+t.gym[m]+t.cf[m],0),max=Math.max(20,...M.map(m=>t.gym[m]+t.cf[m]));
