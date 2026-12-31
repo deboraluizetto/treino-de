@@ -66,7 +66,7 @@ nav#guias{margin:12px 0}
 .when{display:flex;align-items:center;gap:8px;margin-bottom:8px;color:var(--mute);font-size:13px}.when input{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:16px}
 </style>
 <section id="cal" hidden></section>
-<style>.cd{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.cd span{width:100%}.cd input{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:16px}.cd input[type=number]{width:90px}.pick .cd{width:100%}.pick .cd span{width:auto;color:var(--mute)}</style>
+<style>.cdx{width:100%;font-size:15px}.cdg{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:8px;margin-top:8px}.cdg label{color:var(--mute);font-size:13px;min-width:0}.cdg select,.cdg input{display:block;width:100%;height:42px;margin-top:3px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;font-size:16px}.cdg :disabled{opacity:.45}.cdx .note{margin:8px 0 0}.cdx .note:empty{display:none}</style>
 <section id="cardio" hidden></section>
 <style>.ex details{margin-top:8px;font-size:14px}.ex summary{cursor:pointer;color:var(--sage)}.ex details p{margin:6px 0 0}
 textarea{width:100%;min-height:70px;font:inherit;font-size:16px;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;margin:8px 0}.box button{padding:0 12px}
@@ -148,15 +148,39 @@ async function save(col,id,data){
   }catch(e){$('status').textContent='Não consegui salvar. Confira a internet e toque de novo.'}
 }
 
+// Tipo de cardio -> terceiro campo: 'km', 'nivel' ou nenhum.
+const TC={Caminhada:'km',Corrida:'km',Bike:'km',Escada:'nivel',Outro:''};
+function textoCardio(c){
+  const n=c.tipo==='Outro'?'Outro cardio':c.tipo||'Cardio';
+  if(c.km){const seg=Math.round(c.min*60/c.km);
+    return n+' '+String(c.km).replace('.',',')+' km em '+c.min+' min ('+(c.tipo==='Bike'?fmt(c.km/c.min*60)+' km/h':Math.floor(seg/60)+':'+String(seg%60).padStart(2,'0')+' min por km')+')'}
+  return n+' '+c.min+' min'+(c.nivel?' (nível '+String(c.nivel).replace('.',',')+')':'');
+}
+let editando=false; // gravando pelo próprio campo de cardio: não refazer os campos no meio do toque
+const rasc={}; // o que foi escolhido antes de colocar os minutos
 function cardioField(day,id){
-  const l=el('label','cd'),i=el('input');l.append(el('span','',day?'Cardio em '+br(day):'Cardio'));
-  i.type='number';i.min=0;i.inputMode='numeric';i.id=id;i.placeholder='0';i.disabled=!ready||!day||(day>iso(new Date())&&!S.cardio[day]);
-  i.value=(S.cardio[day]||{}).min||'';
-  i.onchange=()=>{const n=Math.round(Number(i.value));save('cardio',day,n>0?{data:day,min:n}:null)};
-  l.append(i,el('span','sr','minutos'));l.lastChild.style.width='auto';return l;
+  const v={...S.cardio[day],...rasc[day]},l=el('div','cdx'),msg=el('p','note'),off=!ready||!day||(day>iso(new Date())&&!S.cardio[day]);
+  const campo=(nome,i)=>{const w=el('label','',nome);i.disabled=off;w.append(i);return w};
+  const t=el('select'),m=el('input'),x=el('input');t.id=id+'-tipo';m.id=id;x.id=id+'-x';
+  t.append(new Option('Escolha',''),...Object.keys(TC).map(k=>new Option(k,k)));t.value=v.tipo||'';
+  m.type='number';m.min=0;m.inputMode='numeric';m.placeholder='0';m.value=v.min||'';
+  x.inputMode='decimal';x.placeholder='0';
+  const wx=campo('',x),ajusta=()=>{const u=TC[t.value];wx.hidden=!u;wx.firstChild.data=u==='nivel'?'Nível':'Km'};
+  wx.prepend(document.createTextNode(''));ajusta();x.value=String(v[TC[t.value]]||'').replace('.',',');
+  const mostra=()=>{const c=S.cardio[day];msg.textContent=c?textoCardio(c):t.value||x.value?'Coloque os minutos para salvar.':''};
+  const grava=()=>{editando=true;try{gravaJa()}finally{editando=false}};
+  const gravaJa=()=>{const u=TC[t.value],n=Math.round(Number(m.value)),raw=x.value.trim().replace(',','.'),q=Number(raw),ruim=u&&raw&&!(q>0&&q<=500);
+    if(n>0){delete rasc[day];const c={data:day,min:n};if(t.value)c.tipo=t.value;if(u&&raw&&!ruim)c[u]=q;save('cardio',day,c)}
+    else{rasc[day]={tipo:t.value};if(u&&!ruim&&raw)rasc[day][u]=q;if(S.cardio[day])save('cardio',day,null)}
+    mostra();if(ruim)msg.textContent='Digite '+(u==='km'?'os km':'o nível')+' só com números, como 5,2.'};
+  let era=TC[t.value];t.onchange=()=>{if(TC[t.value]!==era)x.value='';era=TC[t.value];ajusta();grava()};m.onchange=x.onchange=grava;
+  // No calendário a tela só se refaz depois de sair dos três campos.
+  l.addEventListener('focusout',e=>{if(tab==='Calendário'&&!l.contains(e.relatedTarget))setTimeout(()=>{if(l.isConnected&&!l.contains(document.activeElement))paint()},400)});
+  const g=el('div','cdg');g.append(campo('Tipo',t),campo('Minutos',m),wx);mostra();
+  l.append(el('div','',day?'Cardio em '+br(day):'Cardio'),g,msg);return l;
 }
 function cardioTab(){
-  const box=$('cardio');if(box.contains(document.activeElement))return;box.textContent='';
+  const box=$('cardio');if(editando||box.contains(document.activeElement)&&box.dataset.dia===dia)return;box.dataset.dia=dia;box.textContent='';
   const c=el('div','box');c.append(cardioField(dia,'cmin'));box.append(c);
 }
 
@@ -169,7 +193,7 @@ function topo(){
   document.querySelector('.week').hidden=st.hidden=tab==='Calendário';nav.hidden=$('dt-t').hidden=$('dt-r').hidden=geral;
   const treinos=x=>{const o=[];for(const t in P)for(const k of sessions(wid(),t))if(S.feitos[k].data===x&&fez(k))o.push(t);
     for(const w of Object.values(S.crossfit))if(w.data===x)o.push(w.titulo&&w.titulo!=='CrossFit'?'CrossFit ('+w.titulo+')':'CrossFit');
-    if(S.cardio[x])o.push('Cardio '+S.cardio[x].min+' min');return o};
+    if(S.cardio[x])o.push(textoCardio(S.cardio[x]));return o};
   for(let i=0;i<7;i++){const x=soma(wid(),i),b=bt(st,i);b.className=(treinos(x).length?'on':'')+(x===h?' hj':'');
     b.replaceChildren(el('small','',['seg','ter','qua','qui','sex','sáb','dom'][i]),x.slice(8,10));
     b.setAttribute('aria-pressed',!geral&&x===dia);b.setAttribute('aria-label','Abrir '+br(x));b.onclick=()=>abreDia(x)}
@@ -263,9 +287,9 @@ function paint(){
   topo();
   const trava=!ready||(dia>iso(new Date())&&!(P[tab]&&S.feitos[curKey()]));
   document.querySelectorAll('button[data-v],.load input,#dt').forEach(e=>e.disabled=trava);
-  const caixa=()=>{const cd=$('cdbox');if(cd&&!cd.contains(document.activeElement)){cd.textContent='';cd.append(cardioField(dia,'cmin-day'))}};
+  const caixa=()=>{const cd=$('cdbox');if(cd&&!editando&&!cd.contains(document.activeElement)){cd.textContent='';cd.append(cardioField(dia,'cmin-day'))}};
   if(tab==='Dia'){caixa();return}
-  if(tab==='Calendário'){calendar();return}
+  if(tab==='Calendário'){const a=document.activeElement;if(!editando&&!(a&&a.closest('#cal .cdx')))calendar();return}
   if(tab==='Cardio'){cardioTab();return}
   if(P[tab]){
     const key=curKey(),dt=$('dt');if(dt&&document.activeElement!==dt)dt.value=dia;$('muda').hidden=!S.feitos[key];
@@ -297,8 +321,8 @@ function paint(){
   box.append(el('h2','','Cardio'));
   const fim=new Date(week);fim.setDate(fim.getDate()+6);
   const cs=Object.values(S.cardio).filter(c=>c.data>=wid()&&c.data<=iso(fim)).sort((a,b)=>a.data.localeCompare(b.data));
-  const cb=el('div','box');cb.append(el('div','',cs.reduce((a,c)=>a+c.min,0)+' minutos na semana'));
-  if(cs.length)cb.append(el('div','note',cs.map(c=>br(c.data)+': '+c.min+' min').join(' · ')));box.append(cb);
+  const cb=el('div','box');cb.append(el('div','',[cs.reduce((a,c)=>a+c.min,0)+' minutos na semana',...Object.keys(TC).map(k=>[k,cs.reduce((a,c)=>a+(c.tipo===k&&c.km||0),0)]).filter(z=>z[1]).map(z=>z[0]+': '+fmt(z[1])+' km')].join(' · ')));
+  for(const c of cs)cb.append(el('div','note',br(c.data)+': '+textoCardio(c)));box.append(cb);
   box.append(el('h2','','CrossFit'));
   if(!t.wods.length)box.append(el('div','box','Nenhum treino nesta semana.'));
   for(const [id,w] of t.wods){const d=el('div','box cf'),i=el('div');i.append(el('div','',br(w.data)+' · '+(w.titulo||'CrossFit')),el('div','note',w.descricao||''));
@@ -333,7 +357,8 @@ function confere(b){
   for(const k in b.feitos||{}){const m=/^(\d{4}-\d\d-\d\d)_([^_]+)(_\d+)?$/.exec(k),f=b.feitos[k]||{};if(!m||!dataOk(m[1])||!P[m[2]])continue;
     const it={};for(const [id] of P[m[2]][1])if(['sim','nao'].includes((f.itens||{})[id]))it[id]=f.itens[id];o.feitos[k]={itens:it,data:dataOk(f.data)?f.data:''}}
   for(const id in MU){const h={},v=((b.cargas||{})[id]||{}).h||{};for(const w in v)if(dataOk(w)&&typeof v[w]==='number'&&v[w]>=0)h[w]=v[w];if(Object.keys(h).length)o.cargas[id]={h}}
-  for(const x in b.cardio||{}){const n=Math.round(Number((b.cardio[x]||{}).min));if(dataOk(x)&&n>0)o.cardio[x]={data:x,min:n}}
+  for(const x in b.cardio||{}){const n=Math.round(Number((b.cardio[x]||{}).min));if(!dataOk(x)||!(n>0))continue;
+    const c=o.cardio[x]={data:x,min:n},t=b.cardio[x].tipo;if(Object.hasOwn(TC,t)){c.tipo=t;const u=TC[t],q=Number(b.cardio[x][u]);if(u&&q>0&&q<=500)c[u]=q}}
   for(const x in b.crossfit||{}){const w=b.crossfit[x]||{};if(dataOk(x))o.crossfit[x]={data:x,titulo:String(w.titulo||'CrossFit').slice(0,80),descricao:String(w.descricao||'').slice(0,400),musculos:musculos(w.musculos)}}
   return o;
 }
@@ -371,7 +396,7 @@ $('bkArq').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
   Object.assign(S,b.dados?confere(b.dados):converte(b,b.data));localStorage.setItem(K,JSON.stringify(S));build();aviso('Backup restaurado.')};
 // App instalado fica aberto por dias: ao voltar, relê os registros e vira a semana.
 let visto=hoje();
-document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const h=hoje(),novo=h!==visto,campo=/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||'');if(!novo&&campo)return;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const h=hoje(),novo=h!==visto,campo=/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'');if(!novo&&campo)return;
   carrega();if(novo){const era=dia===visto;visto=h;if(era&&tab!=='Resumo'&&tab!=='Calendário')abreDia(h);else{if(era)vaiPara(h);build()}}else paint()});
 addEventListener('storage',e=>{if(e.key===K){carrega();paint()}});
 function linkCF(){if(!location.hash.startsWith('#CF'))return;let t='';try{t=decodeURIComponent(location.hash.slice(1))}catch(e){}history.replaceState(null,'',location.pathname);const r=lancaCF(t);if(r)alert(r)}
